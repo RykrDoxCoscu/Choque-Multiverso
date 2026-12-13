@@ -858,7 +858,10 @@ pad.querySelectorAll('[data-k]').forEach(b=>{const ks=b.dataset.k.split('+');
    Quien entra primero a la sala hace de "centro": recibe la presencia de todos y la reenvía. */
 function loadPeerLib(){if(window.Peer)return Promise.resolve();return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=()=>ok();s.onerror=()=>ko({code:'sin_peerjs'});document.head.appendChild(s)})}
 function peerRoomApi(){
- const OPTS=Object.assign({debug:0},window.CM_PEER_OPTS||{});
+ const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},
+  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
+ const OPTS=Object.assign({debug:0,config:{iceServers:ICE}},window.CM_PEER_OPTS||{});
  return{async join(name){await loadPeerLib();
   const hubId='choque-mv-'+name.replace(/[^a-z0-9-]/gi,'');
   const mem={},conns={};let me='',hub=false,hubConn=null,cb=null,lost=null,dead=false,peer=null,mine={};
@@ -874,10 +877,13 @@ function peerRoomApi(){
   if(hub){peer.on('connection',c=>{c.on('open',()=>{conns[c.peer]=c;mem[c.peer]=mem[c.peer]||{};send(c,{t:'all',m:mem});emit()});
     c.on('data',d=>{if(!d||d.t!=='p'||typeof d.d!=='object')return;const p=mem[c.peer]=Object.assign(mem[c.peer]||{},d.d);bcast({t:'u',id:c.peer,p:d.d},c.peer);emit()});
     const bye=()=>{if(!conns[c.peer])return;delete conns[c.peer];delete mem[c.peer];bcast({t:'x',id:c.peer});emit()};c.on('close',bye);c.on('error',bye)})}
-  else{await new Promise((ok,ko)=>{const c=peer.connect(hubId,{reliable:true,serialization:'json'});let done=false;
-    c.on('open',()=>{done=true;hubConn=c;ok()});c.on('error',e=>{if(!done){done=true;ko({code:'conexion'})}else fail()});c.on('close',()=>{if(done)fail()});
+  else{await new Promise((ok,ko)=>{const c=peer.connect(hubId,{reliable:true,serialization:'json'});let done=false,ice='';
+    const bad=code=>{if(!done){done=true;ko({code})}};
+    peer.on('error',e=>{if(e&&e.type==='peer-unavailable')bad('no_sala');else if(!done)bad(e&&e.type||'conexion')});
+    const pc=c.peerConnection;if(pc)pc.addEventListener('iceconnectionstatechange',()=>{ice=pc.iceConnectionState;if(ice==='failed')bad('red')});
+    c.on('open',()=>{done=true;hubConn=c;ok()});c.on('error',e=>{if(!done)bad('red');else fail()});c.on('close',()=>{if(done)fail()});
     c.on('data',d=>{if(!d)return;if(d.t==='all'){for(const k in d.m)if(k!==me)mem[k]=d.m[k]}else if(d.t==='u'&&d.id!==me){mem[d.id]=Object.assign(mem[d.id]||{},d.p)}else if(d.t==='x'){delete mem[d.id]}emit()});
-    setTimeout(()=>{if(!done){done=true;ko({code:'sin_respuesta'})}},15000)}).catch(e=>{try{peer.destroy()}catch(_){}throw e})}
+    setTimeout(()=>bad('red'),20000)}).catch(e=>{try{peer.destroy()}catch(_){}throw e})}
   return{presence(p){Object.assign(mine,p);if(hub)bcast({t:'u',id:me,p});else send(hubConn,{t:'p',d:p});return Promise.resolve()},
    peers(){return Object.keys(mem).map(k=>({peer:k,sameTab:k===me,kind:'viewer',presence:mem[k]}))},
    onPeers(f,l){cb=f;lost=l;setTimeout(emit,0)},
@@ -898,7 +904,7 @@ function myPres(){return{app:'cm',v:NETV,role:NET.side?'g':'h',st:NET.st,team:S.
 async function netJoin(code,side){
  NET.busy=true;NET.msg='Conectando…';refreshNet();
  const rm=await getRoom();if(!rm){NET.busy=false;NET.msg='El modo en línea no está disponible aquí. Abre el juego dentro de Claude, compartido con tu rival.';refreshNet();return}
- NET.rm=rm;let room;try{room=await rm.join('cm-'+code.toLowerCase())}catch(e){NET.busy=false;NET.msg=(e&&e.code==='sin_respuesta'||e&&e.code==='conexion'?'No se pudo conectar con el anfitrión de esa sala. Revisa el código o intenta de nuevo.':'No se pudo entrar a la sala ('+esc(e&&e.code||'error')+'). Revisa tu conexión e intenta de nuevo.');refreshNet();return}
+ NET.rm=rm;let room;try{room=await rm.join('cm-'+code.toLowerCase())}catch(e){NET.busy=false;NET.msg=(e&&e.code==='no_sala'?'No hay ninguna sala con ese código. Revisa el código, y que tu rival siga con la pantalla de la sala abierta (si cambia de app en el celular, la sala se cierra).':e&&e.code==='red'?'Se encontró la sala, pero la conexión directa entre los dos se bloqueó (red). Prueben los dos en el mismo Wi-Fi, o uno con datos móviles, e intenten otra vez.':'No se pudo entrar a la sala ('+esc(e&&e.code||'error')+'). Revisa tu conexión e intenta de nuevo.');refreshNet();return}
  Object.assign(NET,{room,code,side,opp:null,oppP:null,st:'sel',gid:0,g:null,rtt:0,busy:false,msg:''});
  S.mode='online';S.picks=[[],[]];S.ast=[{},{}];
  room.onPeers(netPeers,()=>{NET.msg='Se perdió la conexión con la sala.';netLeave(true)});
