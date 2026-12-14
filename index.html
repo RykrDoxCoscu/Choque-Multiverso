@@ -84,7 +84,7 @@ ul{padding-left:1.1em;margin:0}li{margin:0 0 8px}
 <header class="band wrap" style="padding-bottom:8px">
   <h1>Choque Multiverso</h1>
   <p>Arma tu equipo de 1 a 3, combina golpes, cambia de luchador en plena pelea y remata con tu súper.</p>
-  <span class="tag">Versión de prueba · pixel art · 4 de 10 luchadores</span>
+  <span class="tag">Versión de prueba · pixel art · 5 de 10 luchadores</span>
 </header>
 <main class="band wrap" style="padding-top:12px">
   <div class="cab">
@@ -223,9 +223,20 @@ const R=[
  ex(st,X){const{sh,hip,p}=X;
   if(st==='back'){const w=p.tm*.2;X.C([sh[0]-6,sh[1]+4],[hip[0]-22+Math.sin(w)*3,hip[1]+30],6,'coat');X.C([hip[0]-22+Math.sin(w)*3,hip[1]+30],[hip[0]-30+Math.sin(w+1)*4,hip[1]+46],4,'flame')}
   if(st==='torso'){X.C([hip[0]-10,hip[1]-6],[hip[0]+12,hip[1]-6],2.4,'steel')}
-  if(st==='arm'){const a=X.hn;X.C(a,[a[0]+8,a[1]+12],1.8,'steel');X.C([a[0]+8,a[1]+12],[a[0]+4,a[1]+26],1.8,'flame')}}}
+  if(st==='arm'){const a=X.hn;X.C(a,[a[0]+8,a[1]+12],1.8,'steel');X.C([a[0]+8,a[1]+12],[a[0]+4,a[1]+26],1.8,'flame')}}},
+{id:'huaso',n:'Huaso',sn:'Huaso',g:'Guerreros',ds:'El Huaso: jinete del campo chileno que pelea con su chupalla, pasos de cueca y la carga de su caballo.',hp:1050,spd:3.4,pow:1.05,jmp:13,s:1.2,sp:'hat',spn:'Lanzamiento de chupalla',tc:'Zapateo',asA:{t:'proj',k:'hat'},asB:{t:'rush'},asAn:'Chupalla',asBn:'Carga corta',sun3:'Llamado y carga a caballo',mv:{S:{t:'proj',k:'hat',n:'Lanzamiento de chupalla'},'6S':{t:'tackle',n:'Cueca brava',v:12},'2S':{t:'rise',n:'Espuela al aire'}},spc:'#e8c25a',su:'rush',sun:'Zapateo bravo',suc:'#c8283a',
+ pal:{manta:'#2b3f9e',stripe:'#c8283a',white:'#efeadf',pants:'#26242c',boot:'#151318',straw:'#d8b04a',band:'#1a1a22',skin:'#c98f62',hair:'#1e140e',faja:'#b8202e',steel:'#b9b9c4'},
+ look:{torso:'manta',sleeve:'white',fore:'white',glove:'skin',thigh:'pants',shin:'pants',boot:'boot',belt:'faja',neck:'skin'},
+ leg:{h:['straw',3],H:['straw',2],b:['band',1],k:['hair',2],K:['hair',1],s:['skin',2],S:['skin',1],e:['band',0]},
+ head:["..............", ".....hhhh.....", "....hhhhhh....", "....bbbbbb....", "HHHHHHHHHHHHHH", ".HHHHHHHHHHHH.", "..kkssssss....", "..kksssesss...", "..Kkkssssss...", "...Kksssss....", "...KkSssss....", "....KSSSS.....", ".....SSS......", ".............."],
+ ex(st,X){const{sh,hip,p}=X;
+  if(st==='back'){const w=p.tm*.15;X.PL([[sh[0]-14,sh[1]],[sh[0]+4,sh[1]],[hip[0]-8,hip[1]+6],[hip[0]-26+Math.sin(w)*3,hip[1]+2]],'manta');X.C([hip[0]-24+Math.sin(w)*3,hip[1]],[hip[0]-8,hip[1]+4],1.4,'stripe')}
+  if(st==='torso'){X.PL([[sh[0]-17,sh[1]-3],[sh[0]+17,sh[1]-3],[hip[0]+19,hip[1]-6],[hip[0]-19,hip[1]-6]],'manta');
+   for(const [t,c] of [[.22,'stripe'],[.34,'white'],[.46,'stripe'],[.64,'stripe'],[.76,'white'],[.88,'stripe']]){const a=lp([sh[0]-17,sh[1]-3],[hip[0]-19,hip[1]-6],t),b=lp([sh[0]+17,sh[1]-3],[hip[0]+19,hip[1]-6],t);X.C(a,b,1.3,c)}
+   X.C([hip[0]-11,hip[1]-3],[hip[0]+11,hip[1]-3],2.4,'faja');X.C([hip[0]+8,hip[1]-2],[hip[0]+10,hip[1]+12],1.6,'faja')}
+  if(st==='arm'){}}}
 ];
-const SPEC={orb:{v:7,r:15,dmg:70,stun:22},laser:{v:13,r:8,dmg:58,stun:18},fire:{v:8,r:14,dmg:78,stun:22},ice:{v:7,r:13,dmg:48,stun:20,frz:55},web:{v:10,r:11,dmg:28,stun:20,frz:45},quake:{v:6.5,r:16,dmg:85,stun:26,ground:1},missile:{v:7,r:7,dmg:26,stun:16},flame:{v:6.5,r:20,dmg:80,stun:26,ground:1}};
+const SPEC={orb:{v:7,r:15,dmg:70,stun:22},laser:{v:13,r:8,dmg:58,stun:18},fire:{v:8,r:14,dmg:78,stun:22},ice:{v:7,r:13,dmg:48,stun:20,frz:55},web:{v:10,r:11,dmg:28,stun:20,frz:45},quake:{v:6.5,r:16,dmg:85,stun:26,ground:1},missile:{v:7,r:7,dmg:26,stun:16},flame:{v:6.5,r:20,dmg:80,stun:26,ground:1},hat:{v:8,r:13,dmg:60,stun:20,ret:118}};
 const GCOL={'Héroes':['#2b4fae','#0d1638'],'Ring':['#b8263f','#2a0a16'],'Guerreros':['#c47a12','#2a1404']};
 const S={mode:'1p',diff:1,sound:true,paused:false,picks:[[],[]],turn:0,ast:[{},{}],tr:{dummy:'stand',meter:1,cd:0}};
 let G=null,ac=null;
@@ -410,7 +421,7 @@ function startSp(T,f,o,kind){
  else A={su:3,ac:16,re:24,rise:1,rng:64,dmg:100*pw,kb:2,stun:36,launch:1,aa:1};
  f.atk=Object.assign({k:'S',r:3,t:0,hit:false},A);hist(T,(kind==='S'?'':kind==='6S'?'Adelante + ':'Abajo + ')+'especial: '+m.n);
 }
-function spawnProj(T,f,k,x,y,face,ex){const p=SPEC[k],fc=face??f.face;G.pr.push(Object.assign({k,own:f.d.id,side:T.side,T,x:x??f.x+fc*(f.d.pox||40*f.d.s),y:p.ground?GY-16:(y??f.y-(f.d.poy||96*f.d.s)),vx:fc*p.v,vy:0,r:p.r,dmg:p.dmg*f.d.pow,stun:p.stun,frz:p.frz,col:f.d.spc,ground:p.ground,life:160},ex||{}));snd('proj')}
+function spawnProj(T,f,k,x,y,face,ex){const p=SPEC[k],fc=face??f.face;G.pr.push(Object.assign({k,own:f.d.id,side:T.side,T,x:x??f.x+fc*(f.d.pox||40*f.d.s),y:p.ground?GY-16:(y??f.y-(f.d.poy||96*f.d.s)),vx:fc*p.v,vy:0,r:p.r,dmg:p.dmg*f.d.pow,stun:p.stun,frz:p.frz,col:f.d.spc,ground:p.ground,life:160,ret:p.ret},ex||{}));snd('proj')}
 function startSuper(T,f,lv){T.meter-=100*lv;f.atk=null;f.st='cast';f.vx=0;f.crouch=false;G.cine={t:lv===3?72:46,T,f,lv};snd('super');hist(T,lv===3?'Súper nivel 3: '+f.d.sun3:'Súper: '+f.d.sun)}
 function execSuper(C){const f=C.f;if(f.st==='ko')return;if(f.d.su==='beam'){G.beam={T:C.T,f,t:0,lv:C.lv};f.st='cast'}else{f.atk={k:'R',r:3,t:0,su:2,ac:24,re:20,rng:70,move:15,rushS:1,lv:C.lv,dmg:0,hit:false};f.st='atk'}}
 function startVan(T,f){T.meter-=100;f.atk={k:'V',r:3,t:0,su:10,ac:5,re:14,tele:1,van:1,rng:84,dmg:80*f.d.pow,kb:9,wb:1,stun:44,hit:false};f.st='atk';f.crouch=false;burst(f.x,f.y-70,'#ffffff',12,4);hist(T,'Desvanecer')}
@@ -571,7 +582,7 @@ function upBeam(){const B=G.beam;B.t++;const f=B.f,O=G.T[1-B.T.side],o=act(O),s=
  if(B.t%(l3?5:6)===0&&B.t<=end){const inX=f.face>0?o.x>x0-20:o.x<x0+20,inY=o.y-hgt(o)<yc+hh&&o.y>yc-hh;if(inX&&inY){const fin=B.t>=end-(l3?4:0)&&B.t>=end-5;applyHit(B.T,O,(fin?(l3?170:70):(l3?26:22))*f.d.pow,{kb:fin?10:1.2,stun:fin?30:14,dir:f.face,col:f.d.suc,heavy:fin,launch:fin,sup:1})}}
  G.shake=Math.max(G.shake,l3?5:3);if(B.t>end+6){f.st='idle';G.beam=null}}
 function upProj(){
- for(const p of G.pr){p.x+=p.vx;p.y+=p.vy;p.life--;if(p.y<-30)p.life=0;if(G.fc%3===0)G.pt.push({x:p.x,y:p.y,vx:-p.vx*.1,vy:(Math.random()-.5),l:12,col:p.col,r:p.r*.5});
+ for(const p of G.pr){p.x+=p.vx;p.y+=p.vy;p.life--;if(p.ret){if(p.life===p.ret)p.vx=-p.vx;else if(p.life<p.ret){const o=act(p.T);if(Math.abs(o.x-p.x)<24)p.life=0}}if(p.y<-30)p.life=0;if(G.fc%3===0)G.pt.push({x:p.x,y:p.y,vx:-p.vx*.1,vy:(Math.random()-.5),l:12,col:p.col,r:p.r*.5});
   const O=G.T[1-p.side],o=act(O);
   if(o.atk&&o.atk.sd)continue;
   if(o.st!=='ko'&&o.inv<=0&&(!p.ground||o.ground)&&Math.abs(o.x-p.x)<24*o.d.s+p.r&&p.y>o.y-hgt(o)-p.r&&p.y<o.y+p.r){applyHit(p.T,O,p.dmg,{kb:p.asst?2:4,stun:p.asst?40:p.stun,asst:p.asst,dir:Math.sign(p.vx),frz:p.frz,col:p.col});p.life=0}}
@@ -737,6 +748,7 @@ function render(){
   else if(p.k==='missile'){lc.fillStyle='#ffa63a';lc.fillRect(x-dr*6-1,y-1,3,3);lc.fillStyle='#c9ced8';lc.fillRect(x-3,y-1,7,3);lc.fillStyle=p.col;lc.fillRect(x+dr*3,y-1,2,3)}
   else if(p.own&&HD[p.own]&&!S.classic&&p.k==='fire'&&ga(HD[p.own],'fireball_fx')){const fs=ga(HD[p.own],'fireball_fx');blitHD(fs[(G.fc>>2)%fs.length],p.x,p.y,dr,1,0,.55,124,0)}
   else if(p.own&&HD[p.own]&&!S.classic&&p.k==='flame'&&ga(HD[p.own],'fiery_push_fx')){const fs=ga(HD[p.own],'fiery_push_fx'),age=160-p.life;blitHD(fs[age<12?age/4|0:2+((age>>3)&1)],p.x,GY,dr,1,0,.6,0,100)}
+  else if(p.k==='hat'){const w=[9,7,3,7][(G.fc>>1)&3];lc.fillStyle='#6a4a12';lc.fillRect(x-w-1,y,2*w+3,2);lc.fillStyle='#e8c25a';lc.fillRect(x-w,y,2*w+1,1);lc.fillStyle='#d4a838';lc.fillRect(x-3,y-3,7,3);lc.fillStyle='#1a1a22';lc.fillRect(x-3,y-1,7,1)}
   else if(p.k==='fire'){pcirc(x,y,7,'#b3161b');pcirc(x+dr,y-1-fk,6,'#ff4a1a');pcirc(x+dr*2,y-1,4,'#ffa63a');pcirc(x+dr*3,y-1,2,'#fff3b0')}
   else{pcirc(x,y,Math.round(p.r/2),p.col);pcirc(x,y,Math.round(p.r/5),'#fff')}}
  if(G.beam&&hdBeam(G.beam)){}else if(G.beam){const B=G.beam,f=B.f,s=f.d.s,x0=Math.round((f.x+f.face*40*s)/2),yc=Math.round((f.y-96*s)/2),x1=f.face>0?sh+LW+4:sh-4,h=Math.round((B.t<6?B.t/6:1)*((B.lv===3?26:17)+((G.fc>>1)&1))),xl=Math.min(x0,x1),bw=Math.abs(x1-x0);
@@ -787,7 +799,7 @@ requestAnimationFrame(loop);
 /* ---------- menús ---------- */
 const PORT=R.map(d=>{const c=document.createElement('canvas');c.width=100;c.height=100;const g=c.getContext('2d'),[a,b]=GCOL[d.g];for(let y=0;y<100;y+=4){g.fillStyle=y<56?a:b;g.globalAlpha=1-y/150;g.fillRect(0,y,100,4)}g.globalAlpha=1;g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(50,48,32,0,7);g.fill();g.drawImage(spr(d,mkPose({fh:[24,-108]})),-35,-18);return c.toDataURL()});
 /* retratos dibujados por el jugador (se usan aunque aún no haya animaciones) */
-const PORTIMG={eclipse:'sprites/eclipse/portrait.png'};
+const PORTIMG={eclipse:'sprites/eclipse/portrait.png',huaso:'sprites/huaso/portrait.png'};
 /* valores que usa la lógica: se fijan al cargar la página (no al terminar de bajar los sprites) para que ambos jugadores en línea calculen igual */
 for(const id in HDSPEC){const d=R.find(r=>r.id===id),sp=HDSPEC[id];if(d){d.pox=sp.pox;d.poy=sp.poy;if(sp.pilx)d.pilx=sp.pilx;if(sp.bo)d.bo=sp.bo}}
 for(const id in PORTIMG){const img=new Image();img.onload=()=>{const i=R.findIndex(r=>r.id===id);try{const c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d'),[a,b]=GCOL[R[i].g];for(let y=0;y<200;y+=8){g.fillStyle=y<112?a:b;g.globalAlpha=1-y/300;g.fillRect(0,y,200,8)}g.globalAlpha=1;g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(100,96,64,0,7);g.fill();g.drawImage(img,4,8,192,192);PORT[i]=c.toDataURL()}catch(e){PORT[i]=img.src}};img.src=PORTIMG[id]}
@@ -891,7 +903,7 @@ function peerRoomApi(){
    onPeers(f,l){cb=f;lost=l;setTimeout(emit,0)},
    leave(){dead=true;try{peer.destroy()}catch(e){}return Promise.resolve()}}}}}
 const IN_CLAUDE=!!(window.claude&&typeof claude.use==='function');
-const NK=['left','right','up','down','l','h','s','su','a1','a2','dash','ta'],NETV='cm-net-2';
+const NK=['left','right','up','down','l','h','s','su','a1','a2','dash','ta'],NETV='cm-net-3';
 const NET={rm:null,room:null,code:'',side:0,me:'',opp:null,oppP:null,st:'off',gid:0,g:null,rtt:0,oppTs:0,lastEts:0,name:'',cur:[{},{}],uiKey:'',msg:'',busy:false,t0:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let RMP=null;
