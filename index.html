@@ -168,6 +168,10 @@ ul{padding-left:1.1em;margin:0}li{margin:0 0 8px}
         <tr><td>Súper (1 barra)</td><td><kbd>T</kbd></td><td><kbd>I</kbd></td></tr>
         <tr><td>Súper nivel 3 (3 barras)</td><td>Abajo + <kbd>T</kbd></td><td>Abajo + <kbd>I</kbd></td></tr>
         <tr><td>Dash (también en el aire)</td><td><kbd>V</kbd></td><td><kbd>M</kbd></td></tr>
+        <tr><td>Doble salto: vuelve a saltar en el aire</td><td colspan="2">Arriba otra vez en el aire</td></tr>
+        <tr><td>Súper salto: más alto y más lejos</td><td colspan="2">Abajo y enseguida arriba</td></tr>
+        <tr><td>Combo automático: ligero ×3 lanza al rival, ligero otra vez salta tras él y sigue en el aire</td><td colspan="2">Repite el golpe ligero</td></tr>
+        <tr><td>Perseguir tras el lanzador</td><td colspan="2">Arriba o ligero cuando el rival sale volando</td></tr>
         <tr><td>Provocación</td><td><kbd>E</kbd></td><td><kbd>N</kbd></td></tr>
         <tr><td>Agarre (atrás + agarre lanza al otro lado)</td><td><kbd>F</kbd>+<kbd>G</kbd></td><td><kbd>J</kbd>+<kbd>K</kbd></td></tr>
         <tr><td>Escapar de un agarre</td><td colspan="2">Pulsa ligero + fuerte justo al ser agarrado</td></tr>
@@ -450,7 +454,7 @@ function applyHit(T,O,dmg,op){
  else if(op.wb&&!T.wbU){T.wbU=1;v.wb=1;v.vx=dir*11;v.vy=v.ground?-5:-4;v.ground=false;v.launched=true;v.jug=Math.max(v.jug,2);v.stun=Math.max(v.stun,44)}
  else if(op.sweep&&v.ground){v.vy=-4.5;v.vx=dir*1.5;v.ground=false;v.launched=true;v.jug=99}
  else if(op.spike&&!v.ground){v.vy=8;v.launched=true;v.jug=99}
- else if(!v.ground){v.jug++;v.launched=true;v.vx=dir*Math.min(1.6,op.kb??3);v.vy=Math.min(v.vy,op.aa?-9:op.asst?-7:v.jug<6?-4.5:-2);v.stun=Math.max(4,Math.min(v.stun,(op.asst||op.aa?34:22)-v.jug*2))}
+ else if(!v.ground){v.jug++;v.launched=true;v.vx=dir*Math.min(1.6,op.kb??3);v.vy=Math.min(v.vy,op.aa?-9:op.asst?-7:v.jug<6?-5.6:-2);v.stun=Math.max(4,Math.min(v.stun,(op.asst||op.aa?34:28)-v.jug*2))}
  if(!v.ground)v.crouch=false;
  {const at=act(T);if(at!==v&&(v.x<=36||v.x>=STW-36)&&Math.abs(at.x-v.x)<150&&at.ground&&!op.wb)at.vx=-dir*Math.max(3,(op.kb||3)*.9)}
  if(op.heavy)G.fl=3;
@@ -561,17 +565,20 @@ function control(T){
  if(!(free||canc))return;
  if(T.cb&&T.cb.c==='sd'){T.cb=null;return startSD(T,f)}
  if(T.cb&&T.cb.c==='throw'&&free&&f.ground){T.cb=null;return startThrow(T,f,back)}
- if(canc&&a.lh&&(inp.up||T.ub>0)){T.ub=0;f.atk=null;f.st='idle';f.crouch=false;f.vy=-f.d.jmp*1.1;f.ground=false;f.vx=f.face*3.4;f.adash=1;snd('jump');return}
+ if(canc&&a.lh&&(inp.up||T.ub>0||w==='l')){if(w==='l')use();T.ub=0;f.atk=null;f.st='idle';f.crouch=false;f.vy=-f.d.jmp*1.1;f.ground=false;f.vx=f.face*3.4;f.adash=1;f.dj=1;burst(f.x,f.y-10,'rgba(255,255,255,.8)',8,3);snd('jump');return}
  if(w==='s'&&(f.spCD<=0||sp)){use();return startSp(T,f,o,inp.down?'2S':fwd?'6S':'S')}
  if(w==='l'||w==='h'){let mv;
   if(!f.ground)mv=w==='l'?'jL':'jH';else if(w==='l')mv=inp.down?'2L':fwd?'6L':back?'4L':'L';else mv=inp.down?'2H':fwd?'6H':'H';
-  if(canc&&mv==='6L'&&f.seq==='L,L')mv='TC';
-  const M=MV[mv];if(!canc||M.r>a.r||(M.r===1&&a.r===1&&f.chain<2)||(sp&&mv!==a.k)){use();return startAtk(T,f,mv,canc)}}
+  let au=0;if(canc&&mv==='6L'&&f.seq==='L,L')mv='TC';
+  if(canc&&w==='l'&&mv==='L'&&f.seq==='L,L'){mv='H';au=1}
+  if(canc&&w==='l'&&mv==='jL'&&/(^|,)jL,jL$/.test(f.seq)){mv='jH';au=1}
+  const M=MV[mv];if(!canc||M.r>a.r||(M.r===1&&a.r===1&&f.chain<2)||(sp&&mv!==a.k)){use();startAtk(T,f,mv,canc);if(au&&f.atk)f.atk.su=Math.min(f.atk.su,mv==="jH"?5:4);return}}
  if(!free)return;
  if(pr.dash&&(f.ground||f.adash>0)){if(!f.ground){f.adash--;f.vy=0}f.st='dash';f.t=14;f.crouch=false;f.vx=(dir||f.face)*11;burst(f.x,f.y-40,'rgba(255,255,255,.7)',5,2);return}
+ if(f.ground&&inp.down)T.dnF=G.fc;
  if(f.crouch||(f.blocking&&f.ground)){f.vx=0;return}
- if(f.ground){f.vx=dir*f.d.spd*(fwd?1:.72);if(inp.up){f.vy=-f.d.jmp;f.ground=false;f.vx=dir*f.d.spd*1.15;snd('jump')}}
- else{if(dir)f.vx+=(dir*f.d.spd*1.15-f.vx)*.06;if(f.d.float&&inp.up&&f.vy>-1&&(f.fl||0)<50){f.vy=Math.min(f.vy,.35);f.fl=(f.fl||0)+1}}
+ if(f.ground){f.vx=dir*f.d.spd*(fwd?1:.72);if(inp.up){const sj=G.fc-(T.dnF??-99)<=10;f.vy=-f.d.jmp*(sj?1.3:1);f.ground=false;f.vx=dir*f.d.spd*(sj?1.3:1.15);f.dj=sj?0:1;T.dnF=-99;if(sj){burst(f.x,f.y-6,'rgba(255,255,255,.85)',12,4);pop('¡Súper salto!',f.x,f.y-200,'#9fe8ff',16)}snd('jump')}}
+ else{if(pr.up&&f.dj>0&&f.vy>-9){f.dj=0;f.vy=-f.d.jmp*.85;f.vx=dir*f.d.spd*1.1;f.fl=0;burst(f.x,f.y-20,'rgba(255,255,255,.8)',8,3);snd('jump')}if(dir)f.vx+=(dir*f.d.spd*1.15-f.vx)*.06;if(f.d.float&&inp.up&&f.vy>-1&&(f.fl||0)<50){f.vy=Math.min(f.vy,.35);f.fl=(f.fl||0)+1}}
 }
 
 /* ---------- física y golpes ---------- */
@@ -616,7 +623,7 @@ function phys(f,T){
  if(!f.ground&&f.st!=='dash'&&!sdOn)f.vy+=.62;
  f.x+=f.vx;f.y+=f.vy;
  if(f.wb&&(f.x<=30||f.x>=STW-30)){f.wb=0;f.vx=-f.vx*.3;f.vy=-9;f.stun=Math.max(f.stun,34);G.shake=10;burst(f.x,f.y-80,'#ffffff',14,6);pop('¡Rebote en el muro!',f.x,f.y-210,'#ffcf3a',18)}
- if(f.y>=GY){f.y=GY;if(!f.ground){f.ground=true;f.adash=1;f.fl=0;f.vy=0;f.wb=0;
+ if(f.y>=GY){f.y=GY;if(!f.ground){f.ground=true;f.adash=1;f.dj=1;f.fl=0;f.vy=0;f.wb=0;
   if(f.st==='ko'){f.vx*=.3;f.t=0;G.shake=Math.max(G.shake,6)}
   else if(f.launched){f.launched=false;f.jug=0;f.st='down';f.t=28;f.stun=0;f.inv=34;f.vx*=.3;burst(f.x,GY,'#c9b6e8',6,2)}
   else if(f.st==='enter'){f.st='idle';burst(f.x,GY,'#ffcf3a',10,3)}
