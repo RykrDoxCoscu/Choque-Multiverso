@@ -29,6 +29,40 @@ header p{margin:8px 0 0;color:var(--mut);max-width:64ch}
 .scr:fullscreen canvas{width:100%;height:100%;object-fit:contain}
 .scr:fullscreen.menu canvas{opacity:.5}
 .scr.menu canvas{position:absolute;inset:0;height:100%;object-fit:cover;opacity:.5}
+.scr.fs{position:fixed;inset:0;z-index:60;border:0;border-radius:0;display:flex;align-items:center;justify-content:center;background:#000;min-height:0}
+.scr.fs canvas{width:100%;height:100%;object-fit:contain}
+.scr.fs.menu{display:block;overflow:auto}
+.scr.fs.menu canvas{position:fixed;opacity:.5}
+.fpad{display:none}
+.scr.fs.tc:not(.menu) .fpad{display:block;position:absolute;inset:0;pointer-events:none;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;--fo:.42}
+.fpad button{pointer-events:auto;touch-action:none;position:absolute;border-radius:50%;padding:0;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.05;color:#fff;background:rgba(40,20,70,.55);border:2px solid rgba(255,255,255,.55);opacity:var(--fo);font:600 clamp(10px,2.6vmin,15px) Rubik,sans-serif;box-shadow:none;transition:opacity .08s,transform .08s}
+.fpad button.on{opacity:.95;transform:scale(.93);background:rgba(255,77,109,.75)}
+.fpad .jz{position:absolute;left:0;bottom:0;width:46%;height:78%;pointer-events:auto;touch-action:none}
+.fpad .jb{position:absolute;width:30vmin;height:30vmin;margin:-15vmin 0 0 -15vmin;left:17vmin;top:calc(100% - 19vmin);border-radius:50%;border:2px solid rgba(255,255,255,.5);background:radial-gradient(circle,rgba(255,255,255,.10),rgba(40,20,70,.35));opacity:var(--fo);pointer-events:none}
+.fpad .jb.on{opacity:.85}
+.fpad .jk{position:absolute;left:50%;top:50%;width:13vmin;height:13vmin;margin:-6.5vmin 0 0 -6.5vmin;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.fpad .fb{position:absolute;right:1.5vmin;bottom:1.5vmin;width:47vmin;height:62vmin;pointer-events:none}
+.fpad .m{width:16vmin;height:16vmin;font-size:clamp(11px,3vmin,17px)}
+.fpad .m.H{right:15.5vmin;bottom:31vmin}.fpad .m.L{right:31vmin;bottom:15.5vmin}.fpad .m.S{right:0;bottom:15.5vmin}.fpad .m.SU{right:15.5vmin;bottom:0;background:rgba(255,77,109,.55)}
+.fpad .x{width:11vmin;height:11vmin;font-size:clamp(9px,2.2vmin,13px)}
+.fpad .x1{right:36vmin;bottom:49vmin}.fpad .x2{right:24vmin;bottom:51vmin}.fpad .x3{right:12vmin;bottom:51vmin}.fpad .x4{right:0;bottom:49vmin}.fpad .x5{right:36vmin;bottom:0}
+.fpad .tp{position:absolute;left:50%;bottom:1.5vmin;width:26vmin;height:9vmin;margin-left:-13vmin;pointer-events:none}
+.fpad .tp button{width:9vmin;height:9vmin;bottom:0;font-size:clamp(11px,3vmin,16px)}.fpad .tp .p1{left:2vmin}.fpad .tp .p2{right:2vmin}
+@media (orientation:portrait){
+ .scr.fs.tc:not(.menu){align-items:flex-start}
+ .scr.fs.tc:not(.menu) canvas{height:56.25vw;flex:none}
+ .scr.fs.tc:not(.menu) .fpad{top:56.25vw;--fo:.9;background:linear-gradient(#12081f,#05020a)}
+ .fpad .jz{width:50%;height:100%}
+ .fpad .jb{left:50%;top:58%;width:38vw;height:38vw;margin:-19vw 0 0 -19vw}
+ .fpad .jk{width:16vw;height:16vw;margin:-8vw 0 0 -8vw}
+ .fpad .fb{right:2vw;bottom:auto;top:50%;transform:translateY(-44%);width:50vw;height:66vw}
+ .fpad .m{width:17vw;height:17vw}
+ .fpad .m.H{right:16.5vw;bottom:33vw}.fpad .m.L{right:33vw;bottom:16.5vw}.fpad .m.S{right:0;bottom:16.5vw}.fpad .m.SU{right:16.5vw;bottom:0}
+ .fpad .x{width:12vw;height:12vw}
+ .fpad .x1{right:38vw;bottom:52vw}.fpad .x2{right:25.5vw;bottom:54vw}.fpad .x3{right:12.5vw;bottom:54vw}.fpad .x4{right:0;bottom:52vw}.fpad .x5{right:38vw;bottom:0}
+ .fpad .tp{left:50%;top:3vw;bottom:auto;width:30vw;height:11vw;margin-left:-15vw}
+ .fpad .tp button{width:11vw;height:11vw}
+}
 .ov{position:relative;padding:clamp(14px,3vw,34px)}
 .ov[hidden]{display:none}
 .pane{max-width:860px;margin:0 auto;text-align:center}
@@ -91,6 +125,14 @@ ul{padding-left:1.1em;margin:0}li{margin:0 0 8px}
     <div class="scr menu" id="scr">
       <canvas id="cv" width="1920" height="1080" aria-label="Pantalla del juego"></canvas>
       <div class="ov" id="ov"></div>
+      <div class="fpad" id="fpad" aria-label="Controles táctiles en pantalla completa">
+        <div class="jz" id="jz"><div class="jb" id="jb"><div class="jk" id="jk"></div></div></div>
+        <div class="fb">
+          <button class="m H" data-k="h">Fuerte</button><button class="m L" data-k="l">Golpe</button><button class="m S" data-k="s">Espe-<br>cial</button><button class="m SU" data-k="su">Súper</button>
+          <button class="x x1" data-k="dash">Dash</button><button class="x x2" data-k="a1">Asist<br>1</button><button class="x x3" data-k="a2">Asist<br>2</button><button class="x x4" data-k="l+h">Aga-<br>rre</button><button class="x x5" data-k="a1+a2">Furia</button>
+        </div>
+        <div class="tp"><button class="p1" data-k="pause" aria-label="Pausa">❚❚</button><button class="p2" id="fExit" aria-label="Salir de pantalla completa">✕</button></div>
+      </div>
     </div>
     <div class="bar">
       <span id="hint">Elige un modo para empezar.</span>
@@ -873,16 +915,32 @@ function togglePause(){if(!G||G.over)return;
  if(S.paused){setMenu(true);ov.innerHTML=`<div class="pane"><h2 class="logo" style="font-size:52px">Pausa</h2><div class="row"><button class="big" id="cn">Seguir</button><button id="qt">Salir al menú</button></div></div>`;ov.querySelector('#cn').onclick=togglePause;ov.querySelector('#qt').onclick=()=>{S.paused=false;bP.textContent='Pausa';showTitle()};ov.querySelector('#cn').focus()}else hideMenu()}
 bP.onclick=togglePause;
 const bA=document.getElementById('bArt');bA.onclick=()=>{S.classic=!S.classic;bA.textContent='Arte nuevo: '+(S.classic?'no':'sí');bA.blur()};
-const bF=document.getElementById('bFull');bF.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else if(scr.requestFullscreen)scr.requestFullscreen().catch(()=>{})};
-document.addEventListener('fullscreenchange',()=>{bF.textContent=document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa'});
+const bF=document.getElementById('bFull');
+function fsLabel(){bF.textContent=scr.classList.contains('fs')?'Salir de pantalla completa':'Pantalla completa'}
+function fsExit(){scr.classList.remove('fs');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();fsLabel();jRelease()}
+function fsEnter(){scr.classList.add('fs');if(coarse||navigator.maxTouchPoints>0)scr.classList.add('tc');const r=scr.requestFullscreen||scr.webkitRequestFullscreen;if(r){try{const q=r.call(scr);if(q&&q.catch)q.catch(()=>{})}catch(e){}}fsLabel()}
+bF.onclick=()=>scr.classList.contains('fs')?fsExit():fsEnter();
+for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&scr.classList.contains('fs')&&scr._hadFs)fsExit();scr._hadFs=!!(document.fullscreenElement||document.webkitFullscreenElement)});
+document.getElementById('fExit').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fsExit()});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')scr.classList.add('tc')},{passive:true});
+/* joystick adaptable: aparece donde se apoya el pulgar */
+const jz=document.getElementById('jz'),jb=document.getElementById('jb'),jk=document.getElementById('jk');let jId=null,jc=null;
+function jSet(dx,dy){const R=jb.offsetWidth/2||60,d=Math.hypot(dx,dy),k=d>R?R/d:1;jk.style.transform='translate('+dx*k+'px,'+dy*k+'px)';const dz=R*.28;touch.left=dx<-dz;touch.right=dx>dz;touch.up=dy<-R*.5;touch.down=dy>R*.45}
+function jRelease(){jId=null;jb.classList.remove('on');jb.style.left=jb.style.top='';jk.style.transform='';touch.left=touch.right=touch.up=touch.down=false}
+jz.addEventListener('pointerdown',e=>{e.preventDefault();if(jId!==null)return;jId=e.pointerId;jz.setPointerCapture(e.pointerId);const r=jz.getBoundingClientRect(),R=jb.offsetWidth/2;
+ const x=Math.max(R,Math.min(r.width-R,e.clientX-r.left)),y=Math.max(R,Math.min(r.height-R,e.clientY-r.top));jb.style.left=x+'px';jb.style.top=y+'px';jb.classList.add('on');jc=[r.left+x,r.top+y];jSet(e.clientX-jc[0],e.clientY-jc[1])});
+jz.addEventListener('pointermove',e=>{if(e.pointerId!==jId)return;e.preventDefault();jSet(e.clientX-jc[0],e.clientY-jc[1])});
+for(const ev of['pointerup','pointercancel','lostpointercapture'])jz.addEventListener(ev,e=>{if(e.pointerId===jId)jRelease()});
+jz.addEventListener('contextmenu',e=>e.preventDefault());
 const bS=document.getElementById('bSnd');bS.onclick=()=>{S.sound=!S.sound;bS.textContent='Sonido: '+(S.sound?'sí':'no')};
 const GK=new Set(Object.values(KM[0]).concat(Object.values(KM[1]),['Space']));
 addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){togglePause();return}if(G&&!G.over&&!S.paused&&GK.has(e.code))e.preventDefault();down.add(e.code)});
 addEventListener('keyup',e=>down.delete(e.code));
 addEventListener('blur',()=>{down.clear();for(const k in touch)touch[k]=false});
-pad.querySelectorAll('[data-k]').forEach(b=>{const ks=b.dataset.k.split('+');
- b.addEventListener('pointerdown',e=>{e.preventDefault();if(ks[0]==='pause')return togglePause();for(const k of ks)touch[k]=true;b.setPointerCapture(e.pointerId)});
- for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{for(const k of ks)touch[k]=false})});
+document.querySelectorAll('#pad [data-k],#fpad [data-k]').forEach(b=>{const ks=b.dataset.k.split('+');
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(ks[0]==='pause')return togglePause();for(const k of ks)touch[k]=true;b.classList.add('on');b.setPointerCapture(e.pointerId)});
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{for(const k of ks)touch[k]=false;b.classList.remove('on')})});
 /* ---------- en línea: salas con presencia y lockstep por retraso ---------- */
 /* Salas en línea fuera de Claude: WebRTC (PeerJS). Imita la API de salas de Claude:
    join(nombre) -> {presence(parcial), peers(), onPeers(cb,perdida), leave()}.
