@@ -80,9 +80,10 @@ button:disabled{opacity:.45;cursor:default}
 .sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;text-align:left}
 .sh h2{font:400 clamp(18px,3vw,26px) Bungee,Impact,sans-serif;margin:0;color:var(--gold)}
 .sh span{color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px;margin-top:12px}
 .card{position:relative;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#1d0f30}
-.card img{width:100%;aspect-ratio:1/1;border-radius:6px;display:block;image-rendering:pixelated}
+@media (max-width:560px){.grid{grid-template-columns:repeat(3,1fr);gap:6px}.card{padding:4px 4px 6px}.card b{font-size:10px}.card small{font-size:11px}}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 100%;border-radius:6px;display:block;image-rendering:auto}
 .card b{font:400 13px/1.4 "Press Start 2P",monospace;margin-top:4px}
 .card small{font-size:13px;color:var(--mut)}
 .card.p0{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
@@ -266,7 +267,7 @@ const R=[
   if(st==='back'){const w=p.tm*.2;X.C([sh[0]-6,sh[1]+4],[hip[0]-22+Math.sin(w)*3,hip[1]+30],6,'coat');X.C([hip[0]-22+Math.sin(w)*3,hip[1]+30],[hip[0]-30+Math.sin(w+1)*4,hip[1]+46],4,'flame')}
   if(st==='torso'){X.C([hip[0]-10,hip[1]-6],[hip[0]+12,hip[1]-6],2.4,'steel')}
   if(st==='arm'){const a=X.hn;X.C(a,[a[0]+8,a[1]+12],1.8,'steel');X.C([a[0]+8,a[1]+12],[a[0]+4,a[1]+26],1.8,'flame')}}},
-{id:'huaso',n:'Huaso',sn:'Huaso',g:'Guerreros',ds:'El Huaso: jinete del campo chileno que pelea con su lazo, pasos de cueca y la carga de su caballo.',hp:1050,spd:3.4,pow:1.05,jmp:13,s:1.2,sp:'hat',spn:'Lazo volador',tc:'Zapateo',asA:{t:'proj',k:'hat'},asB:{t:'rush'},asAn:'Chupalla',asBn:'Carga corta',sun3:'Llamado y carga a caballo',mv:{S:{t:'proj',k:'hat',n:'Lazo volador'},'6S':{t:'tackle',n:'Cueca brava',v:12},'2S':{t:'rise',n:'Espuela al aire'}},spc:'#e8c25a',su:'rush',sun:'Zapateo bravo',suc:'#c8283a',
+{id:'huaso',n:'Huaso',sn:'Huaso',g:'Guerreros',ds:'El Huaso: jinete del campo chileno que pelea con su lazo, pasos de cueca y la carga de su caballo.',hp:1050,spd:3.4,pow:1.05,jmp:13,s:1.2,sp:'hat',spn:'Lazo volador',tc:'Zapateo',asA:{t:'proj',k:'hat'},asB:{t:'rush'},asAn:'Lazo',asBn:'Carga corta',sun3:'Llamado y carga a caballo',mv:{S:{t:'proj',k:'hat',n:'Lazo volador'},'6S':{t:'tackle',n:'Cueca brava',v:12},'2S':{t:'rise',n:'Espuela al aire'}},spc:'#e8c25a',su:'rush',sun:'Zapateo bravo',suc:'#c8283a',
  pal:{manta:'#2b3f9e',stripe:'#c8283a',white:'#efeadf',pants:'#26242c',boot:'#151318',straw:'#d8b04a',band:'#1a1a22',skin:'#c98f62',hair:'#1e140e',faja:'#b8202e',steel:'#b9b9c4'},
  look:{torso:'manta',sleeve:'white',fore:'white',glove:'skin',thigh:'pants',shin:'pants',boot:'boot',belt:'faja',neck:'skin'},
  leg:{h:['straw',3],H:['straw',2],b:['band',1],k:['hair',2],K:['hair',1],s:['skin',2],S:['skin',1],e:['band',0]},
@@ -858,10 +859,10 @@ requestAnimationFrame(loop);
 /* ---------- menús ---------- */
 const PORT=R.map(d=>{const c=document.createElement('canvas');c.width=100;c.height=100;const g=c.getContext('2d'),[a,b]=GCOL[d.g];for(let y=0;y<100;y+=4){g.fillStyle=y<56?a:b;g.globalAlpha=1-y/150;g.fillRect(0,y,100,4)}g.globalAlpha=1;g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(50,48,32,0,7);g.fill();g.drawImage(spr(d,mkPose({fh:[24,-108]})),-35,-18);return c.toDataURL()});
 /* retratos dibujados por el jugador (se usan aunque aún no haya animaciones) */
-const PORTIMG={eclipse:'sprites/eclipse/portrait.png',huaso:'sprites/huaso/portrait.png',cryon:'sprites/cryon/portrait.png'};
+const PORTIMG={eclipse:'sprites/eclipse/select.webp',coraza:'sprites/coraza/select.webp',kaen:'sprites/kaen/select.webp',jeff:'sprites/jeff/select.webp',huaso:'sprites/huaso/select.webp',cryon:'sprites/cryon/select.webp'};
 /* valores que usa la lógica: se fijan al cargar la página (no al terminar de bajar los sprites) para que ambos jugadores en línea calculen igual */
 for(const id in HDSPEC){const d=R.find(r=>r.id===id),sp=HDSPEC[id];if(d){d.pox=sp.pox;d.poy=sp.poy;if(sp.pilx)d.pilx=sp.pilx;if(sp.bo)d.bo=sp.bo}}
-for(const id in PORTIMG){const img=new Image();img.onload=()=>{const i=R.findIndex(r=>r.id===id);try{const c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d'),[a,b]=GCOL[R[i].g];for(let y=0;y<200;y+=8){g.fillStyle=y<112?a:b;g.globalAlpha=1-y/300;g.fillRect(0,y,200,8)}g.globalAlpha=1;g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(100,96,64,0,7);g.fill();g.drawImage(img,4,8,192,192);PORT[i]=c.toDataURL()}catch(e){PORT[i]=img.src}};img.src=PORTIMG[id]}
+for(const id in PORTIMG){const img=new Image();img.onload=()=>{const i=R.findIndex(r=>r.id===id);try{const c=document.createElement('canvas');c.width=240;c.height=320;const g=c.getContext('2d'),[a,b]=GCOL[R[i].g];for(let y=0;y<320;y+=8){g.fillStyle=y<180?a:b;g.globalAlpha=1-y/480;g.fillRect(0,y,240,8)}g.globalAlpha=1;g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.arc(120,120,84,0,7);g.fill();g.drawImage(img,0,0,240,320);PORT[i]=c.toDataURL()}catch(e){PORT[i]=img.src}};img.src=PORTIMG[id]}
 const trb=document.getElementById('trb'),hint=document.getElementById('hint'),bP=document.getElementById('bPause'),pad=document.getElementById('pad');
 const coarse=matchMedia('(pointer:coarse)').matches;
 function setMenu(on){if(on)trb.hidden=true;scr.classList.toggle('menu',on);ov.hidden=!on;pad.classList.toggle('on',!on&&coarse);bP.disabled=on}
