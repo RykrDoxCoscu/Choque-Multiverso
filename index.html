@@ -477,7 +477,7 @@ function startSp(T,f,o,kind){
 }
 function spawnProj(T,f,k,x,y,face,ex){const p=SPEC[k],fc=face??f.face;G.pr.push(Object.assign({k,own:f.d.id,side:T.side,T,x:x??f.x+fc*(f.d.pox||40*f.d.s),y:p.ground?GY-16:(y??f.y-(f.d.poy||96*f.d.s)),vx:fc*p.v,vy:0,r:p.r,dmg:p.dmg*f.d.pow,stun:p.stun,frz:p.frz,col:f.d.spc,ground:p.ground,life:160,ret:p.ret,src:f,bt:0},ex||{}));snd('proj')}
 function startSuper(T,f,lv){T.meter-=100*lv;f.atk=null;f.st='cast';f.vx=0;f.crouch=false;G.cine={t:lv===3?72:46,T,f,lv};snd('super');hist(T,lv===3?'Súper nivel 3: '+f.d.sun3:'Súper: '+f.d.sun)}
-function execSuper(C){const f=C.f;if(f.st==='ko')return;if(f.d.su==='beam'){G.beam={T:C.T,f,t:0,lv:C.lv};f.st='cast'}else{f.atk={k:'R',r:3,t:0,su:2,ac:24,re:20,rng:70,move:15,rushS:1,lv:C.lv,dmg:0,hit:false};f.st='atk'}}
+function execSuper(C){const f=C.f;if(f.st==='ko')return;if(f.d.su==='beam'){G.beam={T:C.T,f,t:0,lv:C.lv};f.st='cast'}else{const hz=f.d.id==='huaso'&&C.lv===3;f.atk={k:'R',r:3,t:0,su:hz?14:2,ac:hz?34:24,re:20,rng:hz?90:70,move:hz?17:15,rushS:1,lv:C.lv,dmg:0,hit:false,horse:hz};f.st='atk'}}
 function startVan(T,f){T.meter-=100;f.atk={k:'V',r:3,t:0,su:10,ac:5,re:14,tele:1,van:1,rng:84,dmg:80*f.d.pow,kb:9,wb:1,stun:44,hit:false};f.st='atk';f.crouch=false;burst(f.x,f.y-70,'#ffffff',12,4);hist(T,'Desvanecer')}
 function startSD(T,f){f.atk={k:'SD',r:2,t:0,su:6,ac:40,re:12,sd:1,rng:70,dmg:55*f.d.pow,kb:2,stun:32,aa:1,launch:1,hit:false};f.st='atk';f.crouch=false;hist(T,'Súper dash')}
 function startThrow(T,f,back){f.atk={k:'T',r:3,t:0,su:3,ac:3,re:22,thr:1,back,noHit:1,hit:false};f.st='atk';f.vx=0;f.crouch=false;hist(T,back?'Agarre hacia atrás':'Agarre')}
@@ -598,6 +598,8 @@ function phys(f,T){
   if(a.proj&&a.t===a.su)spawnProj(T,f,a.proj);
   if(a.missiles&&a.t===a.su)for(let i=0;i<3;i++)spawnProj(T,f,'missile',f.x+f.face*(30+i*8),f.y-(110+i*10)*f.d.s,f.face,{vy:-1.6-i*1.6});
   if(a.pillar&&a.t===a.su)G.bo.push({T,own:f.d.id,side:T.side,x:clampX(f.x+f.face*(f.d.pilx||170)),t:16,dmg:80*f.d.pow,col:f.d.spc,pil:1});
+  if(a.horse&&a.t===6){burst(f.x,f.y-20,'#d8c3a0',16,4);burst(f.x,f.y-70,'#ffffff',8,3)}
+  if(a.horse&&on0(a)&&G.fc%3===0)G.pt.push({x:f.x-f.face*40,y:f.y-6,vx:-f.face*1.5,vy:-.6,l:16,col:'#cdb593',r:4});
   if(a.rise&&a.t===a.su){f.vy=-12;f.ground=false;f.vx=f.face*2.5;burst(f.x,f.y-30,f.d.spc,10,4)}
   if(a.rise&&a.t<a.su+8)f.inv=2;
   if(a.cut&&a.t<a.su+3)f.inv=2;
@@ -628,7 +630,8 @@ function phys(f,T){
 }
 function upGrab(){const Q=G.grab;Q.t++;const{f,o}=Q;o.x=clampX(f.x+f.face*44*f.d.s);o.y=GY;
  if(Q.t>=22){G.grab=null;f.st='idle';o.stun=0;let dir=f.face;if(Q.back){o.x=clampX(f.x-f.face*44*f.d.s);dir=-f.face;f.face=-f.face}applyHit(Q.T,Q.O,90*f.d.pow,{unb:1,kb:6,stun:30,dir,tk:1,heavy:1})}}
-function upRush(){const Q=G.rush;Q.t++;const{f,o}=Q,l3=Q.lv===3,n=l3?70:45,st=l3?4:5;f.x=o.x-f.face*52*f.d.s;f.y=o.y;
+function on0(a){return a.t>=a.su&&a.t<a.su+a.ac}
+function upRush(){const Q=G.rush;Q.t++;const{f,o}=Q,l3=Q.lv===3,n=l3?70:45,st=l3?4:5;const hz=l3&&f.d.id==='huaso';f.x=o.x-f.face*(hz&&Q.t<20?92:52)*f.d.s;f.y=o.y;if(hz&&Q.t===20){burst(f.x,f.y-20,'#d8c3a0',18,4);burst(f.x,f.y-80,'#ffffff',8,3)}
  if(Q.t%st===0&&Q.t<n)applyHit(Q.T,Q.O,(l3?26:22)*f.d.pow,{stun:999,kb:0,dir:f.face,unb:1,sup:1,col:f.d.suc});
  if(G.rush&&Q.t>=n+7){o.stun=0;G.rush=null;f.st='idle';applyHit(Q.T,Q.O,(l3?170:90)*f.d.pow,{kb:9,stun:30,dir:f.face,launch:1,unb:1,heavy:1,sup:1,col:f.d.suc})}}
 function upBeam(){const B=G.beam;B.t++;const f=B.f,O=G.T[1-B.T.side],o=act(O),s=f.d.s,x0=f.x+f.face*40*s,yc=f.y-96*s,l3=B.lv===3,end=l3?84:54,hh=l3?52:34;
@@ -733,12 +736,13 @@ function hdFrame(f){const H=HD[f.d.id];if(!H||S.classic)return null;const a=f.at
  if(st==='hit'){if(!f.ground)return kd?kd[f.vy<-3?2:f.vy<3?3:4]:null;if(f.chz&&(fs=ga(H,'stun')))return fs[Math.min(fs.length-1,(fc-(f.hitAt||fc))/5|0)];fs=ga(H,f.hh&&!f.crouch?'hit_heavy':'hit_light');return fs?fs[Math.min(fs.length-1,(fc-(f.hitAt||fc))/4|0)]:null}
  if(st==='grab'){fs=ga(H,'grab');return fs?fs[4]:null}
  if(st==='cast'){const lv=G.cine&&G.cine.f===f?G.cine.lv:G.beam&&G.beam.f===f?G.beam.lv:1;if(G.beam&&G.beam.f===f&&!(G.cine&&G.cine.f===f)){const B=G.beam,ff=ga(H,lv===3?'super3_fire':'super1_fire'),fe=ga(H,lv===3?'super3_end':'super1_end'),end=lv===3?84:54;if(ff&&fe)return B.t>end-8?at(fe,Math.min(.999,(B.t-end+8)/14)):ff[Math.min(ff.length-1,B.t>>2)%ff.length]}fs=ga(H,lv===3?'super3_char':'super1_char');if(!fs)return null;return at(fs,G.cine&&G.cine.f===f?1-G.cine.t/(lv===3?72:46):.999)}
+ if(a&&a.k==='R'&&f.d.id==='huaso'){const s3=ga(H,'super3_hit'),s1=ga(H,'super1_char');if(a.horse&&s3){if(a.t<a.su)return a.t<6?s3[1]:s3[2];if(a.t<a.su+a.ac)return s3[4+((fc>>2)%9)];return s3[3]}if(s1)return a.t<a.su+a.ac?s1[(fc>>2)&1]:s1[2]}
  if(a){const HK=HDSPEC[f.d.id].atk?{...HATK,...HDSPEC[f.d.id].atk}:HATK;let m=a.k==='S'?(a.proj?HK.proj:a.cut?HK.cut:a.wave?HK.wave:a.pillar?HK.pillar:a.tele?HK.tele:a.missiles?HK.missiles:a.whip?HK.whip:a.hook?HK.hook:a.rise&&HK.rise?HK.rise:a.move?HK.tackle:null):HK[a.k];
   if(a.k==='V'){if(a.t<a.su){fs=ga(H,'vanish');return fs?at(fs,a.t/a.su):null}m=HK.Vh}
   if(a.k==='TA'&&!HK.TA){fs=ga(H,'victory')||ga(H,'idle');return fs?at(fs,Math.min(.999,a.t/(a.su+a.ac+a.re))):null}
   return m?hdPhase(H,m,a):null}
  if(G&&G.intro>0&&st==='idle'&&(fs=ga(H,'intro')))return at(fs,(100-G.intro)/70);
- if(st==='rushing'&&G&&G.rush&&G.rush.f===f){const l3=G.rush.lv===3;fs=ga(H,l3?'super3_hit':'super1_hit');if(fs)return at(fs,Math.min(.999,G.rush.t/(l3?77:52)))}
+ if(st==='rushing'&&G&&G.rush&&G.rush.f===f){const l3=G.rush.lv===3;if(l3&&f.d.id==='huaso'){const t=G.rush.t,s3=ga(H,'super3_hit'),s1=ga(H,'super1_hit');if(s3&&s1){if(t<20)return s3[2+((t/5|0)&1)];if(t<26)return s3[1];return at(s1,Math.min(.999,(t-26)/51))}}fs=ga(H,l3?'super3_hit':'super1_hit');if(fs)return at(fs,Math.min(.999,G.rush.t/(l3?77:52)))}
  if(['rushing','enter'].includes(st)&&f.ground)return null;
  if(!f.ground){if(st==='dash'){fs=ga(H,'dash');return fs?fs[3]:null}fs=ga(H,'jump');return fs?fs[f.vy<-6?1:f.vy<-2?2:f.vy<2?3:f.vy<6?4:5]:null}
  if(f.blocking||f.bst>0){fs=ga(H,f.crouch?'block_low':'block_high');return fs?fs[f.bst>0?1+Math.min(2,(14-f.bst)/5|0):0]:null}
